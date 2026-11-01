@@ -51,14 +51,15 @@ def make_new_state_in_q_table(state):
             "LEFT": 0,
             "RIGHT": 0
         }
-def learn(state, action, reward, new_state,valid_actions):                            #好像可改良 =+
+def learn(state, action, reward, new_state,valid_actions):
+    if maze[new_state[0]][new_state[1]] == "E":
+        best_future_score = 0
+    else:
+        # 计算下一位置所有有效动作中最高的 Q 值
+        best_future_score = max(q_table[new_state][action] for action in valid_actions)
 
     current_score = q_table[state][action]
-
-    best_future_score = max(q_table[state][action] for action in valid_actions)
-
     better_score = reward + future_importance * best_future_score
-
     q_table[state][action] = round(current_score + learning_rate * (better_score - current_score),4)
 def choose_action(state,valid_actions):
     if random.random() < epsilon:
@@ -112,7 +113,7 @@ for episode in range(1000):      # episode章节
         reward = move_agent(action)                         # 获得返回结果
         new_state = get_state()
         make_new_state_in_q_table(new_state)
-        learn(old_state, action, reward, new_state,get_valid_actions(old_state))         # 根据这次经验更新Q值
+        learn(old_state, action, reward, new_state,get_valid_actions(new_state))         # 根据这次经验更新Q值
         # show_maze()
         if maze[agent_row][agent_col] == "E":
             step_history.append(step+1)
@@ -130,7 +131,6 @@ for i in step_history:
         suc += 1
     else:
         fail += 1
-    print(i)
 step_history_len = len(step_history)
 suc_rate = suc/step_history_len*100
 print("Total Episodes:",step_history_len)
@@ -210,6 +210,7 @@ for i in test_history:
         ave_test.append(i)
     else:
         fail_test += 1
+print("Test Success Rate:", suc_test / len(test_history) * 100)
 if ave_test:
     print("在",len(test_history),"轮测试里的平均数据为",sum(ave_test)/len(ave_test))
 else:
@@ -217,3 +218,4 @@ else:
 
 print(q_table[(1, 1)])
 print("Test History:", test_history)
+print("终点前的Q值:", q_table[(10, 11)]["DOWN"])
