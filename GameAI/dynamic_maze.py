@@ -17,6 +17,7 @@ def detect_wallcollision(next_row, next_col):
     return maze[next_row][next_col] == "#"
 def detect_win(next_row, next_col):
     return maze[next_row][next_col] == "G"
+
 def get_reward(collision, wallcollision, win):
     ret = 0
     if collision:
@@ -27,8 +28,24 @@ def get_reward(collision, wallcollision, win):
         ret += 9.9
     return ret-0.05
 
-
-
+def move_agent(action):
+    if action == action[0]:
+        wallcollision = detect_wallcollision(agent_row - 1, agent_col)
+        if not wallcollision:
+            agent_row -= 1
+    if action == action[1]:
+        wallcollision = detect_wallcollision(agent_row + 1, agent_col)
+        if not wallcollision:
+            agent_row -= 1
+    if action == action[2]:
+        wallcollision = detect_wallcollision(agent_row, agent_col - 1)
+        if not wallcollision:
+            agent_row -= 1
+    if action == action[3]:
+        wallcollision = detect_wallcollision(agent_row, agent_col - 1)
+        if !(wallcollision):
+            agent_row -= 1
+    return wallcollision
 
 
 maze = [
@@ -41,6 +58,7 @@ maze = [
     "#      G#",
     "#########"
 ]
+actions = ["up", "down", "left", "right"]
 agent_row = 4
 agent_col = 4
 obstacle_row = 4            #行
@@ -61,12 +79,11 @@ for step in range(10):
     obstacle_col += direction_col
 
     # agent移动
-    wallcollision = detect_wallcollision(agent_row, agent_col + 1)
     if not wallcollision:
         agent_col += 1
     win = detect_win(agent_row, agent_col)
 
-
+    wallcollision = move_agent
 
     for row in range(len(maze)):
         for col in range(len(maze[row])):
