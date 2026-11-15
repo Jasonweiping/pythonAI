@@ -1,4 +1,4 @@
-
+import random
 
 def detect_collision():
     same_position = (
@@ -29,24 +29,34 @@ def get_reward(collision, wallcollision, win):
     return ret-0.05
 
 def move_agent(action):
-    if action == action[0]:
-        wallcollision = detect_wallcollision(agent_row - 1, agent_col)
-        if not wallcollision:
-            agent_row -= 1
-    if action == action[1]:
-        wallcollision = detect_wallcollision(agent_row + 1, agent_col)
-        if not wallcollision:
-            agent_row -= 1
-    if action == action[2]:
-        wallcollision = detect_wallcollision(agent_row, agent_col - 1)
-        if not wallcollision:
-            agent_row -= 1
-    if action == action[3]:
-        wallcollision = detect_wallcollision(agent_row, agent_col - 1)
-        if !(wallcollision):
-            agent_row -= 1
-    return wallcollision
+    global agent_row, agent_col
+    new_row = agent_row
+    new_col = agent_col
+    if action == actions[0]:
+        new_row -= 1
+    elif action == actions[1]:
+        new_row += 1
+    elif action == actions[2]:
+        new_col -= 1
+    elif action == actions[3]:
+        new_col += 1
+    else:
+        raise ValueError("Unknown action")
+    if detect_wallcollision(new_row, new_col):
+        return True
+    agent_row = new_row
+    agent_col = new_col
+    return False
 
+def get_state(agent_row, agent_col, obstacle_row, obstacle_col, direction_col):
+    state = (
+        agent_row,
+        agent_col,
+        obstacle_row,
+        obstacle_col,
+        direction_col
+    )
+    return state
 
 maze = [
     "#########",
@@ -65,6 +75,11 @@ obstacle_row = 4            #行
 obstacle_col = 5            #列
 direction_col = -1
 for step in range(10):
+    state = get_state(
+        agent_row, agent_col,
+        obstacle_row, obstacle_col,
+        direction_col
+    )
     old_agent_row = agent_row
     old_agent_col = agent_col
     old_obstacle_row = obstacle_row
@@ -79,11 +94,9 @@ for step in range(10):
     obstacle_col += direction_col
 
     # agent移动
-    if not wallcollision:
-        agent_col += 1
+    action = random.choice(actions)
+    wallcollision = move_agent(action)
     win = detect_win(agent_row, agent_col)
-
-    wallcollision = move_agent
 
     for row in range(len(maze)):
         for col in range(len(maze[row])):
@@ -96,7 +109,15 @@ for step in range(10):
         print()
     collision = detect_collision()
     reward = get_reward(collision, wallcollision, win)
+    new_state = get_state(
+        agent_row, agent_col,
+        obstacle_row, obstacle_col,
+        direction_col
+    )
+    print("Action:", action)
     print("Reward:", reward)
+    print("State:", state)
+    print("New State:", new_state)
     if collision or win:
         break
 
