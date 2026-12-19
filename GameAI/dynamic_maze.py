@@ -78,19 +78,23 @@ maze = [
     "#      G#",
     "#########"
 ]
+#初始值
 actions = ["up", "down", "left", "right"]
 q_table = {}
+episodes = 3000
+steps = 100
 alpha = 0.1
 gamma = 0.9
 epsilon = 0.9
+#记录值
+wins = 0
+collisions = 0
+timeouts = 0
 
 
-
-
-
-for episode in range(3):          # 跑 100 局
+for episode in range(episodes):          # 跑 100 局
     initial_state()                 # 每一局开始前重置
-    for step in range(10):
+    for step in range(steps):
         old_state = get_state(
             agent_row, agent_col,
             obstacle_row, obstacle_col,
@@ -149,25 +153,37 @@ for episode in range(3):          # 跑 100 局
             obstacle_row, obstacle_col,
             direction_col
         )
+
         if (old_state, action) not in q_table:
             q_table[(old_state, action)] = 0
-        max_next = 0
-        for a in actions:
-            if (new_state, a) in q_table:
-                max_next = max(max_next, q_table[(new_state, a)])
+
+        max_next = max(
+            q_table.get((new_state, action), 0) for action in actions
+        )
+
         old_q = q_table[(old_state, action)]
-        q_table[(old_state, action)] = old_q + alpha * (reward + gamma * max_next - old_q)
 
         if collision or win:
+            max_next = 0
+        q_table[(old_state, action)] = old_q + alpha * (reward + gamma * max_next - old_q)
+        if collision:
+            collisions += 1
             break
-    print(f"Episode {episode} ended")
-    print(len(q_table))
-    print(q_table)
+        if win:
+            wins += 1
+            break
+    if win == False and collision == False:
+        timeouts += 1
+
+    epsilon = max(epsilon*0.997, 0.05)
 
 
+win_rate = wins/episodes
+collision_rate = collisions/episodes
+timeout_rate = timeouts/episodes
 
-
-
-
+print("win_rate:", win_rate)
+print("collision_rate:", collision_rate)
+print("timeout_rate:", timeout_rate)
 
 
