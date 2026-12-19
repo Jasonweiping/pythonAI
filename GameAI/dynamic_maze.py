@@ -82,7 +82,7 @@ actions = ["up", "down", "left", "right"]
 q_table = {}
 alpha = 0.1
 gamma = 0.9
-
+epsilon = 0.9
 
 
 
@@ -110,7 +110,21 @@ for episode in range(3):          # 跑 100 局
         obstacle_col += direction_col
 
         # agent移动
-        action = random.choice(actions)
+        rate = random.random()
+        if rate < epsilon:
+            action = random.choice(actions)
+        else:
+            max_q = max(
+                q_table.get((old_state, action), 0) for action in actions
+            )
+
+            best_actions = [
+                a for a in actions
+                if q_table.get((old_state, a), 0) == max_q
+            ]
+
+            action = random.choice(best_actions)
+
         wallcollision = move_agent(action)
 
 
@@ -147,6 +161,8 @@ for episode in range(3):          # 跑 100 局
         if collision or win:
             break
     print(f"Episode {episode} ended")
+    print(len(q_table))
+    print(q_table)
 
 
 
