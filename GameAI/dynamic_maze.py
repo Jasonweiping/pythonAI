@@ -118,6 +118,9 @@ def evaluate(start_obstacle_col=5, start_direction=-1, episodes_test=20):
             #         else:
             #             print(maze[row][col], end="")
             #     print()
+            # print("step:", step)
+            # print("old_state:", old_state)
+            # print("action:", action)
             if collision:
                 collisions_test += 1
                 break
@@ -161,6 +164,10 @@ steps = 100
 alpha = 0.1
 gamma = 0.9
 epsilon = 0.9
+initial_conditions = [
+    (2, -1), (3, -1), (3, 1),
+    (5, -1), (5, 1), (6, 1)
+]
 #记录值
 wins = 0
 collisions = 0
@@ -170,7 +177,8 @@ timeouts = 0
 
 
 for episode in range(episodes):          # 跑 100 局
-    initial_state()                 # 每一局开始前重置
+    condition = random.choice(initial_conditions)
+    initial_state(condition[0],condition[1])                 # 每一局开始前重置
     for step in range(steps):
         old_state = get_state(
             agent_row, agent_col,
@@ -249,6 +257,11 @@ print("collision_rate:", collision_rate)
 print("timeout_rate:", timeout_rate)
 print("Q-table size:", len(q_table))
 
+
+
 evaluate(2, -1, 20)
 evaluate(3, -1, 20)
 evaluate(3, 1, 20)
+evaluate(5, -1, 20)
+evaluate(5, 1, 20)
+evaluate(6, 1, 20)
