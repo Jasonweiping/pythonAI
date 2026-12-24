@@ -2,8 +2,8 @@ import random
 
 def initial_state(start_obstacle_col=5, start_direction=-1):
     global agent_row, agent_col, obstacle_row, obstacle_col,direction_col
-    agent_row = 4
-    agent_col = 3
+    agent_row = 3
+    agent_col = 4
     obstacle_row = 4  # 行
     obstacle_col = start_obstacle_col  # 列
     direction_col = start_direction
@@ -50,7 +50,7 @@ def move_agent(action):
     elif action == actions[3]:
         new_col += 1
     elif action == actions[4]:
-
+        pass
     else:
         raise ValueError("Unknown action")
     if detect_wallcollision(new_row, new_col):
@@ -108,6 +108,8 @@ def evaluate(start_obstacle_col=5, start_direction=-1, episodes_test=20):
                 if q_table.get((old_state, a), 0) == max_q
             ]
             action = random.choice(best_actions)
+            if episode == 0 and step == 0:
+                print("First action:", action)
             wallcollision = move_agent(action)
             win = detect_win(agent_row, agent_col)
             collision = detect_collision()
@@ -132,6 +134,7 @@ def evaluate(start_obstacle_col=5, start_direction=-1, episodes_test=20):
                 break
         if win == False and collision == False:
             timeouts_test += 1
+
 
     win_test_rate = wins_test / episodes_test
     collision_test_rate = collisions_test / episodes_test
