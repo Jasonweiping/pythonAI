@@ -19,6 +19,22 @@ def train(weight=3, step_size=0.1, x=2, target=6):
         elif loss_new == loss_value_less:
             weight -= step_size
         print("本轮的权重:", weight, "损失:", loss_value)
-train(5, 0.5)
-train(0, 0.5)
-train(5, 0.7)
+def gradient_descent(learning_rate=0.1, x=2,  weight=5, target=6):
+    for i in range(20):
+        prediction = predict(x, weight)
+        loss_value = loss(prediction, target)
+        gradient = 2 * x * (prediction - target)
+        print("本轮的权重:", weight, "损失:", loss_value, "梯度:", gradient)
+        weight = weight - learning_rate * gradient
+
+gradient_descent(learning_rate=0.01)
+gradient_descent(learning_rate=0.1)
+gradient_descent(learning_rate=0.3)
+
+
+
+
+
+# train(5, 0.5)
+# train(0, 0.5)
+# train(5, 0.7)
