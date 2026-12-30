@@ -8,8 +8,6 @@ def loss(prediction, target):
 
 
 
-
-
 weight = 0.0
 bias = 0.0
 learning_rate = 0.1
