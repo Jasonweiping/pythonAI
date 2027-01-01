@@ -38,6 +38,9 @@ for episode in range (100):
     bias = bias - learning_rate * gradient_b
 
 print("权重:", weights, "偏:", bias)
-(wx+wx+b)
-
-wx+b
+test_inputs = np.array([
+    [2, 3],
+    [-3, 4],
+    [5, -2]
+])
+print(predict(test_inputs, weights, bias))
