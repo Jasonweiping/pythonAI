@@ -1,8 +1,8 @@
 import numpy as np
 
 
-def predict(x, weight, bias):
-    return x*weight+bias
+def predict(x, weight, bias=0):
+    return x@weight+bias
 def loss(prediction, target):
     return np.mean((prediction - target)**2)
 
